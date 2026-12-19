@@ -1,0 +1,107 @@
+﻿@model IEnumerable<BookAppClient.Models.Books>
+
+<h2>BookApp Corp.</h2>
+
+<div class="user-details mb-4">
+
+
+
+    <p><strong>Hello</strong> @Session["Name"]</p>
+    @* Button to view user details *@
+    <div>
+        <button class="btn btn-info" onclick="window.location.href='@Url.Action("GetUserDetails", "User", new { userid = Session["UserId"] })'">
+            View My Profile
+        </button>
+    </div>
+
+</div>
+
+
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["Message"]
+    </div>
+}
+
+<!-- Search Form and View Orders Button (Side by Side) -->
+<div class="row mb-4">
+    <!-- Search Form (Takes up 8 columns) -->
+    <div class="col-12 col-md-8">
+        <form method="get" id="searchForm">
+            <div class="input-group">
+                <!-- Input for book title -->
+                <input type="text" name="title" class="form-control" placeholder="Search by book title" id="bookTitle" required />
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- View Orders Button (Takes up 4 columns) -->
+    <div class="col-12 col-md-4 text-md-end">
+        <button class="btn btn-secondary"
+                onclick="window.location.href='@Url.Action("GetOrdersByUserId", "Orders", new { userId = Session["UserId"] })'">
+            View Orders
+        </button>
+    </div>
+</div>
+
+
+<!-- Display Category Buttons -->
+<div class="category-buttons mb-4">
+    @foreach (var category in Model.Select(x => x.Category).Distinct())
+    {
+        <button class="btn btn-secondary btn-sm m-1" onclick="window.location.href='@Url.Action("GetBooksByCategory", "Books", new { category = category })'">
+            @category
+        </button>
+    }
+</div>
+
+<!-- Grid Layout for Customers -->
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col mb-4">
+            <div class="card">
+                <img src="@item.BookCover" class="card-img-top" alt="Book cover" style="height: 300px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">@Html.DisplayFor(modelItem => item.BookTitle)</h5>
+                    <p class="card-text"><strong>Author:</strong> @Html.DisplayFor(modelItem => item.Author)</p>
+                    <p class="card-text"><strong>Price:</strong> $@Html.DisplayFor(modelItem => item.Price)</p>
+                    <p class="card-text"><strong>Category:</strong> @Html.DisplayFor(modelItem => item.Category)</p>
+
+                    <!-- Customer Action: Add to Cart -->
+                    <form method="post" action="@Url.Action("AddToCart", "Cart")">
+                        <input type="hidden" name="bookId" value="@item.BookId" />
+                        <button type="submit" class="btn btn-success btn-sm">Add to Cart</button>
+                    </form>
+
+                    <!-- Button to view book details -->
+                    <a href="@Url.Action("GetBookByTitle", "Books", new { title = item.BookTitle })" class="btn btn-primary btn-sm mt-2">View Details</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Go to Cart Button -->
+<button class="btn btn-primary" onclick="window.location.href='@Url.Action("GetCartItems", "Cart", new { userId = Session["UserId"] })'">
+    Go to Cart
+</button>
+
+<script>
+    // Add event listener for form submission
+    document.getElementById("searchForm").addEventListener("submit", function (e) {
+        e.preventDefault();  // Prevent default form submission
+
+        // Get the book title from the input field
+        var title = document.getElementById("bookTitle").value.trim();
+
+        if (title) {
+            // Redirect to the GetBooksByTitleCharacters route with the title as part of the URL path
+            window.location.href = "/Books/GetBooksByTitleCharacters/" + encodeURIComponent(title);
+        }
+    });
+</script>
+
